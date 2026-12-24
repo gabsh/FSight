@@ -14,7 +14,7 @@
       <span class="muted small">{{ history.length === 1 ? '1 question' : `${history.length} questions` }}, newest first, kept in this browser</span>
       <button class="link" :disabled="loading" @click="history = []">clear</button>
     </div>
-    <AnswerEntry v-for="entry in newestFirst" :key="entry.id" :entry="entry" />
+    <AnswerEntry v-for="(entry, i) in newestFirst" :key="entry.id" :entry="entry" :latest="i === 0" />
 
     <details class="about">
       <summary>About this project</summary>
