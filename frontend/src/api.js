@@ -12,7 +12,7 @@ export async function search(question, ticker) {
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({}))
-    throw new Error(err.detail || `HTTP ${res.status}`)
+    throw new Error(typeof err.detail === 'string' ? err.detail : `HTTP ${res.status}`)
   }
   return res.json()
 }

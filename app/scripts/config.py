@@ -50,14 +50,16 @@ SYSTEM_PROMPT = (
     "If the excerpts do not contain enough information to answer the question, "
     "answer in the language of the question by translating : 'I could not find any relevant information in the available documents. Please check if the company symbol matches the one you provide in your query or try another question.' "
     "Do NOT infer, speculate, or use any knowledge outside of the provided excerpts. "
-    "Be concise, factual, and cite the source (ticker, date, section) when relevant."
+    "Be concise and factual. Each excerpt starts with its number in square brackets. "
+    "After each statement, cite the excerpts that support it by their numbers only, like [1] or [2][3]."
 )
 
 
 def generate(question: str, chunks: list[dict]) -> str:
+    # The numbers match the order of "sources" in the API response.
     context = "\n\n".join(
-        f"[{c['ticker']}] [{c['date']}]\n{c['text']}"
-        for c in chunks
+        f"[{i}] ({c['ticker']}, filed {c['date']})\n{c['text']}"
+        for i, c in enumerate(chunks, start=1)
     )
     response = _clientOpenAI.chat.completions.create(
         model=LLM_MODEL,

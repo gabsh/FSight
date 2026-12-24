@@ -6,6 +6,8 @@
     "build": "vite build"
   },
   "dependencies": {
+    "dompurify": "^3.5.2",
+    "marked": "^14.1.4",
     "vue": "^3.4.0"
   },
   "devDependencies": {
