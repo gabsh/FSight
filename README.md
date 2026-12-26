@@ -48,11 +48,11 @@ Personal learning project — not financial advice. Answers are AI-generated fro
 ```
 Question
   │
-  ├─► OpenAI text-embedding-3-small ──► vector
+  ├─► Voyage AI voyage-4-large ──► vector
   │
-  ├─► Qdrant ANN search ──► top 20 candidates
+  ├─► Qdrant ANN search ──► 20 candidates, or 10 per company for comparisons
   │
-  ├─► Voyage AI rerank-3 ──► top 6 chunks
+  ├─► Voyage AI rerank-3 ──► top 6 chunks, or 2 to 3 per company
   │
   └─► GPT-6-luna ──► Answer + sources
 ```
@@ -62,9 +62,9 @@ Question
 SEC EDGAR HTML
   │
   ├─► BeautifulSoup parse
-  ├─► Chunk (800 chars, 160 overlap)
-  ├─► OpenAI embed (batches of 2048)
-  └─► Qdrant upsert → collection "financial_docs"
+  ├─► Chunk by section and sentence (up to ~2,200 chars)
+  ├─► Voyage AI embed (batches of 128)
+  └─► Qdrant upsert → collection "financial_docs_v2"
 ```
 
 ---
@@ -73,7 +73,7 @@ SEC EDGAR HTML
 
 | Layer | Technology |
 |---|---|
-| **Embeddings** | OpenAI `text-embedding-3-small` |
+| **Embeddings** | Voyage AI `voyage-4-large` |
 | **Reranker** | Voyage AI `rerank-3` |
 | **LLM** | GPT-6-luna |
 | **Vector DB** | Qdrant |
