@@ -1,6 +1,6 @@
 <template>
   <header class="masthead">
-    <span class="brand">F<b>Sight</b></span>
+    <span class="brand">FSight</span>
     <span class="tagline">Annual reports, read and cited</span>
     <span v-if="stats.filings" class="stats">
       <span><b>{{ stats.filings }}</b> filings</span>
@@ -126,7 +126,6 @@ async function handleSearch({ question, ticker }) {
 <style scoped>
 .masthead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 32px; background: var(--deep); color: #eaf2ee; padding: 15px 32px; }
 .brand { font-size: 22px; font-weight: 600; }
-.brand b { color: #6fd3a5; font-weight: 600; }
 .tagline { color: #9fbdb0; font-size: 13px; }
 .stats { display: flex; gap: 24px; margin-left: auto; font: 500 13px var(--mono); color: #9fbdb0; }
 .stats b { color: #eaf2ee; font-weight: 500; }
@@ -147,6 +146,12 @@ main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 420px; min-hei
 .desk { padding: 30px 32px 40px; min-width: 0; }
 .intro { font: 400 21px/1.55 var(--serif); max-width: 40ch; }
 .warning { font-size: 12px; color: var(--soft); border-left: 3px solid var(--accent); padding-left: 10px; margin-top: 40px; max-width: 75ch; }
+/* Wide screens: the page stays put and each column scrolls on its own. */
+@media (min-width: 1141px) {
+  .masthead { flex: none; }
+  main { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .rail, .desk, main > :deep(aside) { overflow-y: auto; overscroll-behavior: contain; }
+}
 @media (max-width: 1140px) {
   main { grid-template-columns: 200px minmax(0, 1fr); }
   main > :deep(aside) { grid-column: 2; border-top: 1px solid var(--rule); }
@@ -165,5 +170,11 @@ main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 420px; min-hei
   .desk { padding: 16px 16px 28px; order: 1; }
   main > :deep(aside) { order: 2; border-left: none; padding: 22px 16px; }
   .notes { order: 3; padding: 20px 16px 32px; border-top: 1px solid var(--rule); }
+}
+</style>
+
+<style>
+@media (min-width: 1141px) {
+  #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 }
 </style>

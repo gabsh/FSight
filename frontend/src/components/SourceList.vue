@@ -6,7 +6,7 @@
       <article v-for="s in visible" :id="`source-${entry.id}-${s.n}`" :key="`${entry.id}-${s.n}`" :class="['ex', active === s.n && 'active']">
         <h4>[{{ s.n }}] {{ s.ticker }} 10-K · {{ day(s.date) }}</h4>
         <p v-if="s.section" class="muted section">{{ s.section }}</p>
-        <div :class="['body', !open.has(s.n) && 'folded']">
+        <div v-peek="!open.has(s.n)" :class="['body', !open.has(s.n) && 'folded']">
           <template v-for="(b, i) in s.blocks" :key="i">
             <div v-if="b.rows" class="table-wrap">
               <table>
@@ -35,6 +35,14 @@ const props = defineProps({ entry: { type: Object, default: null } })
 const open = reactive(new Set())
 const showAll = ref(false)
 const active = ref(null)
+
+// A folded excerpt starts just above its first marked figure.
+function peek(el, { value: folded }) {
+  el.scrollTop = 0
+  const mark = folded && el.querySelector('mark')
+  if (mark) el.scrollTop = Math.max(0, mark.getBoundingClientRect().top - el.getBoundingClientRect().top - 34)
+}
+const vPeek = { mounted: peek, updated: peek }
 
 const total = computed(() => props.entry?.sources?.length ?? 0)
 const cited = computed(() => citedSources(props.entry?.answer ?? '', total.value))
@@ -81,7 +89,7 @@ defineExpose({ show })
 h4 { font: 500 12px var(--mono); }
 .section { font-size: 12px; margin-bottom: 8px; }
 .body { font: 400 14px/1.55 var(--serif); overflow-wrap: anywhere; margin-bottom: 4px; }
-.body.folded { max-height: 440px; overflow: hidden; mask-image: linear-gradient(#000 70%, transparent); }
+.body.folded { max-height: 112px; overflow: hidden; mask-image: linear-gradient(#000 65%, transparent); }
 .body p { margin-bottom: 6px; }
 .table-wrap { overflow-x: auto; margin-bottom: 8px; }
 table { width: 100%; border-collapse: collapse; font: 400 11px/1.4 var(--mono); overflow-wrap: normal; }
