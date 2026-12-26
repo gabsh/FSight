@@ -77,7 +77,7 @@ SEC EDGAR HTML
 | **Reranker** | Voyage AI `rerank-3` |
 | **LLM** | GPT-6-luna |
 | **Vector DB** | Qdrant |
-| **Backend** | FastAPI + slowapi (rate limiting 40 req/day) |
+| **Backend** | FastAPI + slowapi (rate limiting 100 req/day) |
 | **Frontend** | Vue 3 + Vite, served by nginx |
 | **Orchestration** | Kubernetes — kind (local dev), k3s (prod) |
 | **Ingress** | Traefik + cert-manager (Let's Encrypt) |

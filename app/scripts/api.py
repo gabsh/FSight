@@ -30,7 +30,7 @@ app.add_middleware(
 async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
     return JSONResponse(
         status_code=429,
-        content={"detail": "Daily limit reached (40 queries/day). Come back tomorrow."},
+        content={"detail": "Daily limit reached (100 queries/day). Come back tomorrow."},
     )
 
 
@@ -76,7 +76,7 @@ def get_dates():
 
 
 @app.post("/search")
-@limiter.limit("40/day")
+@limiter.limit("100/day")
 def search(request: Request, req: SearchRequest):
     vector = embed(req.question)
     query_filter = (
