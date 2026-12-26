@@ -1,7 +1,7 @@
 <template>
   <header class="masthead">
     <span class="brand">FSight</span>
-    <span class="tagline">Annual reports, read and cited</span>
+    <span class="tagline">A RAG over annual reports: every answer cites the filing</span>
     <span v-if="stats.filings" class="stats">
       <span><b>{{ stats.filings }}</b> filings</span>
       <span v-if="passages"><b>{{ passages.toLocaleString('en-US') }}</b> passages</span>
