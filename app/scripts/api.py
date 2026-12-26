@@ -13,7 +13,17 @@ from slowapi.errors import RateLimitExceeded
 from qdrant_client.models import Filter, FieldCondition, MatchValue
 from config import COLLECTION_NAME, COMPANIES, embed, qdrant, rerank, generate
 
-limiter = Limiter(key_func=get_remote_address)
+def client_ip(request: Request) -> str:
+    """Address of the visitor behind Traefik.
+
+    Traefik adds the address it received the request from at the end of
+    X-Forwarded-For. Reading the last entry ignores a header forged by the visitor.
+    """
+    hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+    return hops[-1] if hops else get_remote_address(request)
+
+
+limiter = Limiter(key_func=client_ip)
 app = FastAPI()
 app.state.limiter = limiter
 
