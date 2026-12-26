@@ -4,29 +4,30 @@ export const NAMES = { AAPL: 'Apple', MSFT: 'Microsoft', GOOGL: 'Alphabet', AMZN
 export const HISTORY_KEY = 'fsight_history'
 export const HISTORY_LIMIT = 20
 
+// The first question of each pair brings up the key figures.
 export const TICKER_EXAMPLES = {
   ALL: [
-    'Which companies mention artificial intelligence as a risk?',
-    'How do these companies describe competition in cloud computing?',
+    'How much did Amazon, Microsoft and Alphabet make from cloud services (AWS, Microsoft Cloud, Google Cloud) in their latest year?',
+    'How do these companies describe artificial intelligence as a risk?',
   ],
   AAPL: [
-    "What was Apple's total revenue in its latest fiscal year?",
-    'What risks does Apple highlight around supply chain concentration?',
+    "What were Apple's total net sales, net income and Services net sales in the latest fiscal year?",
+    'What risks does Apple describe around tariffs and its supply chain?',
   ],
   MSFT: [
-    'How much did Microsoft spend on R&D in 2025?',
-    "What are Microsoft's main cloud computing risks?",
+    "What were Microsoft's total revenue, operating income and net income in the latest fiscal year?",
+    'What risks does Microsoft see in its AI investments?',
   ],
   GOOGL: [
-    "What are Google's primary sources of revenue?",
-    'What antitrust risks does Alphabet disclose?',
+    'How much revenue did Google Search, YouTube ads and Google Cloud generate in the latest year?',
+    'What antitrust cases does Alphabet disclose?',
   ],
   AMZN: [
-    'What risks does Amazon highlight in its 10-K?',
-    'How much did Amazon spend on capital expenditures?',
+    'What were AWS net sales and operating income in the latest year?',
+    'How does Amazon describe its competition?',
   ],
   META: [
-    'How many employees does Meta have?',
-    'What does Meta say about regulatory risks in the EU?',
+    "What were Meta's revenue, net income and Reality Labs operating loss in the latest year?",
+    'What regulatory risks does Meta face in the European Union?',
   ],
 }

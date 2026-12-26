@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import textwrap
 from functools import lru_cache
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -247,7 +248,7 @@ def split_figures(answer: str, chunks: list[dict]) -> tuple[str, list[dict]]:
             continue
         found = _find_source(value.strip(), quote.strip(), source, cited, chunks)
         if found:
-            figures.append({"value": compact(value.strip())[:16], "label": label.strip()[:60],
+            figures.append({"value": compact(value.strip())[:16], "label": textwrap.shorten(label, 60, placeholder="…"),
                             "source": found[0], "quote": found[1]})
     return text, figures[:3]
 
