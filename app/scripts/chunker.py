@@ -28,6 +28,7 @@ def _table_rows(table) -> list[str]:
         row = " | ".join(c for c in cells if c)
         row = re.sub(r"\$ \| ", "$", row)
         row = re.sub(r" \| (?=[%)])", "", row)
+        row = re.sub(r"\( | (?=\))", lambda m: "(" if "(" in m.group() else "", row)
         if row:
             rows.append(row)
     return rows
@@ -98,6 +99,10 @@ def _table_parts(rows: list[str]) -> list[str]:
     return parts
 
 
+def _is_caption(line: str) -> bool:
+    return len(line) <= 120 and "\n" not in line and not line.endswith(".")
+
+
 def parse_and_chunk(html_content: bytes) -> list[dict]:
     """Returns [{"text": ..., "section": ...}]. A chunk never spans two sections."""
     chunks, units, section, fresh = [], [], "", False
@@ -122,9 +127,13 @@ def parse_and_chunk(html_content: bytes) -> list[dict]:
 
     for kind, content in _blocks(html_content):
         if kind == "table":
-            # The sentence introducing a table stays with it when it fits.
+            # Title and unit lines ("(in millions)") are repeated in every part.
+            caption = []
+            while units and len(caption) < 4 and _is_caption(units[-1]):
+                caption.insert(0, units.pop())
+            fresh = fresh and bool(units)
             for part in _table_parts(content):
-                add(part)
+                add("\n".join(caption + [part]))
             continue
         heading = HEADING.match(content) if len(content) <= 150 else None
         if heading:
