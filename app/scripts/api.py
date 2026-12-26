@@ -198,6 +198,33 @@ def _matches(value: str, quote: str, text: str) -> bool:
     return any(abs(x * unit - y * scale) <= precision * unit * 1.000001 for scale in scales)
 
 
+def compact(value: str) -> str:
+    """Writes "$254,098 million" as "$254.1B" so that a figure fits on one line."""
+    number = NUMBER.search(value)
+    suffix = number and re.match(r"\s*(thousand|million|billion|trillion|[kmbt])\b", value[number.end():], re.IGNORECASE)
+    if not suffix or "%" in value:
+        return value
+    word = suffix.group(1).lower()
+    amount = float(number.group().replace(",", "")) * (SCALES.get(word) or SUFFIXES[word])
+    for letter, scale in (("T", 1e12), ("B", 1e9), ("M", 1e6), ("K", 1e3)):
+        if amount >= scale:
+            short = f"{amount / scale:.{1 if amount / scale >= 100 else 2}f}".rstrip("0").rstrip(".")
+            return f"{value[:number.start()]}{short}{letter}{value[number.end() + suffix.end():]}"
+    return value
+
+
+def _find_source(value: str, quote: str, source, cited: set, chunks: list[dict]):
+    """The cited excerpt holding the figure, the one named by the model first."""
+    # The model sometimes adds a "$" that the table only shows on its first row.
+    quotes = [quote, quote.lstrip("$")]
+    for n in sorted(cited, key=lambda n: (n != source, n)):
+        if 1 <= n <= len(chunks):
+            for q in quotes:
+                if _matches(value, q, chunks[n - 1]["text"]):
+                    return n, q
+    return None
+
+
 def split_figures(answer: str, chunks: list[dict]) -> tuple[str, list[dict]]:
     """Takes the FIGURES line off the answer and keeps only the figures found in a cited excerpt."""
     line = FIGURES_LINE.search("\n" + answer)
@@ -218,11 +245,10 @@ def split_figures(answer: str, chunks: list[dict]) -> tuple[str, list[dict]]:
         value, label, source, quote = (item.get(k) for k in ("value", "label", "source", "quote"))
         if not all(isinstance(v, str) and v.strip() for v in (value, label, quote)):
             continue
-        if not isinstance(source, int) or source not in cited or not 1 <= source <= len(chunks):
-            continue
-        if _matches(value.strip(), quote.strip(), chunks[source - 1]["text"]):
-            figures.append({"value": value.strip()[:16], "label": label.strip()[:60],
-                            "source": source, "quote": quote.strip()})
+        found = _find_source(value.strip(), quote.strip(), source, cited, chunks)
+        if found:
+            figures.append({"value": compact(value.strip())[:16], "label": label.strip()[:60],
+                            "source": found[0], "quote": found[1]})
     return text, figures[:3]
 
 
