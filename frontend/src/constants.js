@@ -1,5 +1,6 @@
 export const COMPANIES = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META']
 export const ALL_COMPANIES = 'ALL'
+export const NAMES = { AAPL: 'Apple', MSFT: 'Microsoft', GOOGL: 'Alphabet', AMZN: 'Amazon', META: 'Meta' }
 export const HISTORY_KEY = 'fsight_history'
 export const HISTORY_LIMIT = 20
 

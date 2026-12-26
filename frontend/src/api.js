@@ -1,7 +1,7 @@
 export async function getDates() {
   const res = await fetch('/dates')
-  if (!res.ok) return {}
-  return res.json()
+  if (!res.ok) return { dates: {}, passages: 0 }
+  return { dates: await res.json(), passages: Number(res.headers.get('X-Passages')) || 0 }
 }
 
 export async function search(question, ticker) {

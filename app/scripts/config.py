@@ -52,7 +52,11 @@ Answer in the language of the question, using only the numbered excerpts provide
 - You may compare figures and do simple arithmetic on them. Do not use outside knowledge and do not speculate.
 - If the excerpts answer only part of the question, answer that part and say what is missing. In a comparison, cover each company and name those without information.
 - Only if nothing in the excerpts helps, say, in the language of the question: "I could not find this in the retrieved excerpts. Try naming a company or a year."
-- Be concise. After each statement, cite the excerpts that support it by their numbers only, like [1] or [2][3]."""
+- Be concise. After each statement, cite the excerpts that support it by their numbers only, like [1] or [2][3].
+
+If your answer states amounts or percentages, end with one extra line holding the most important ones (at most 3), as JSON:
+FIGURES: [{"value": "$12.5B", "label": "Cloud revenue, fiscal 2024", "source": 1, "quote": "12,480"}]
+"quote" is that number copied exactly as written in the excerpt "source". Do not list a number that you calculated yourself. Leave the line out if there is none."""
 
 
 def _source(ticker: str, date: str, section: str) -> str:

@@ -1,7 +1,8 @@
+import json
 import os
 import re
 from functools import lru_cache
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -82,7 +83,8 @@ def _fetch_dates():
 
 
 @app.get("/dates")
-def get_dates():
+def get_dates(response: Response):
+    response.headers["X-Passages"] = str(qdrant.count(collection_name=COLLECTION_NAME).count)
     return _fetch_dates()
 
 
@@ -155,6 +157,75 @@ def retrieve(question: str, ticker: str | None) -> list:
     return [r for t in tickers for r in [c for c in ranked if c.payload["ticker"] == t][:per_company]]
 
 
+FIGURES_LINE = re.compile(r"\n[\s*`]*(?:json\s*)?FIGURES[\s*]*:(.*)\Z", re.DOTALL)
+CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+SCALES = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
+SUFFIXES = {"k": 1e3, "m": 1e6, "b": 1e9, "t": 1e12}
+
+
+def _matches(value: str, quote: str, text: str) -> bool:
+    """True when the quote is in the excerpt and the displayed value says the same amount."""
+    shown, quoted = NUMBER.search(value), NUMBER.search(quote)
+    if not shown or not quoted or ("%" in value) != ("%" in quote):
+        return False
+    found = re.search(rf"(?<![\d.,]){re.escape(quote)}(?![\d]|[.,]\d)", text)
+    if not found:
+        return False
+
+    x = float(shown.group().replace(",", ""))
+    y = float(quoted.group().replace(",", ""))
+    precision = 0.5 * 10 ** -len(shown.group().partition(".")[2])
+    if "%" in value:
+        return abs(x - y) <= precision
+
+    suffix = re.match(r"\s*(k|m|b|t|thousand|million|billion|trillion)\b", value[shown.end():], re.IGNORECASE)
+    unit = 1.0
+    if suffix:
+        word = suffix.group(1).lower()
+        unit = SCALES.get(word) or SUFFIXES[word]
+
+    # The scale written next to the number wins over the one announced for the table.
+    after = quote[quoted.end():] + text[found.end():found.end() + 12]
+    inline = re.match(r"\s*(thousand|million|billion|trillion)", after, re.IGNORECASE)
+    if inline:
+        scales = {SCALES[inline.group(1).lower()]}
+    else:
+        table = {SCALES[w.lower()] for w in re.findall(r"\bin (thousand|million|billion)s\b", text, re.IGNORECASE)}
+        # A large "$" amount of a table in millions cannot be read as plain dollars.
+        plain = not (table and unit == 1 and "$" in value and y >= 1000)
+        scales = table | ({1.0} if plain else set())
+    return any(abs(x * unit - y * scale) <= precision * unit * 1.000001 for scale in scales)
+
+
+def split_figures(answer: str, chunks: list[dict]) -> tuple[str, list[dict]]:
+    """Takes the FIGURES line off the answer and keeps only the figures found in a cited excerpt."""
+    line = FIGURES_LINE.search("\n" + answer)
+    if not line:
+        return answer, []
+    text = ("\n" + answer)[:line.start()].strip()
+    try:
+        raw = line.group(1)
+        items = json.loads(raw[raw.index("["):raw.rindex("]") + 1])
+    except ValueError:
+        return text, []
+
+    cited = {int(n) for group in CITATION.findall(text) for n in group.split(",")}
+    figures = []
+    for item in items if isinstance(items, list) else []:
+        if not isinstance(item, dict):
+            continue
+        value, label, source, quote = (item.get(k) for k in ("value", "label", "source", "quote"))
+        if not all(isinstance(v, str) and v.strip() for v in (value, label, quote)):
+            continue
+        if not isinstance(source, int) or source not in cited or not 1 <= source <= len(chunks):
+            continue
+        if _matches(value.strip(), quote.strip(), chunks[source - 1]["text"]):
+            figures.append({"value": value.strip()[:16], "label": label.strip()[:60],
+                            "source": source, "quote": quote.strip()})
+    return text, figures[:3]
+
+
 @app.post("/search")
 @limiter.limit("100/day")
 def search(request: Request, req: SearchRequest):
@@ -171,8 +242,8 @@ def search(request: Request, req: SearchRequest):
         }
         for r in results
     ]
-    answer = generate(req.question, chunks)
-    return {"answer": answer, "sources": chunks}
+    answer, figures = split_figures(generate(req.question, chunks), chunks)
+    return {"answer": answer, "sources": chunks, "figures": figures}
 
 
 if os.path.isdir("dist"):

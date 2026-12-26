@@ -1,17 +1,9 @@
 <template>
   <form @submit.prevent="submit">
-    <div class="row companies" role="group" aria-label="Company">
-      <button v-for="c in choices" :key="c.value" type="button" :class="['btn', ticker === c.value && 'active']" :aria-pressed="ticker === c.value" @click="ticker = c.value">{{ c.label }}</button>
+    <div class="ask">
+      <textarea id="question" v-model="question" rows="1" maxlength="2000" aria-label="Your question" :disabled="loading" :placeholder="placeholder" @keydown.enter.exact.prevent="submit" />
+      <button :disabled="loading || !question.trim()">{{ loading ? 'Searching…' : 'Ask' }}</button>
     </div>
-    <p v-if="yearRange" class="muted small">Filings from {{ yearRange }}</p>
-
-    <label class="label" for="question">Your question</label>
-    <textarea id="question" v-model="question" rows="2" :disabled="loading" placeholder="Type your question and press Enter" @keydown.enter.exact.prevent="submit" />
-
-    <div class="row">
-      <button class="btn primary" :disabled="loading || !question.trim()">{{ loading ? 'Searching…' : 'Ask' }}</button>
-    </div>
-
     <ul class="suggestions">
       <li v-for="example in TICKER_EXAMPLES[ticker]" :key="example">
         <button type="button" class="link" :disabled="loading" @click="question = example">{{ example }}</button>
@@ -22,34 +14,27 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { COMPANIES, ALL_COMPANIES, TICKER_EXAMPLES } from '../constants.js'
+import { ALL_COMPANIES, NAMES, TICKER_EXAMPLES } from '../constants.js'
 
-const props = defineProps({ loading: Boolean, dates: { type: Object, default: () => ({}) } })
+const props = defineProps({ loading: Boolean, ticker: { type: String, required: true } })
 const emit = defineEmits(['search'])
 
-const choices = [{ value: ALL_COMPANIES, label: 'All companies' }, ...COMPANIES.map(c => ({ value: c, label: c }))]
-const ticker = ref('AAPL')
 const question = ref('')
-const yearRange = computed(() => {
-  const years = props.dates[ticker.value]
-  if (!years?.length) return ''
-  const first = Math.min(...years)
-  const last = Math.max(...years)
-  return first === last ? `${first}` : `${first} to ${last}`
-})
+const placeholder = computed(() => props.ticker === ALL_COMPANIES ? 'Ask about the five companies…' : `Ask about ${NAMES[props.ticker]}…`)
 
 function submit() {
   const q = question.value.trim()
   if (!q || props.loading) return
-  emit('search', { question: q, ticker: ticker.value === ALL_COMPANIES ? null : ticker.value })
+  emit('search', { question: q, ticker: props.ticker === ALL_COMPANIES ? null : props.ticker })
   question.value = ''
 }
 </script>
 
 <style scoped>
-.companies { margin-bottom: 8px; }
-.label { margin-top: 14px; }
-textarea { margin-bottom: 10px; }
-.suggestions { list-style: none; margin-top: 12px; }
+.ask { display: flex; border: 1.5px solid var(--ink); background: var(--field); border-radius: 4px; }
+textarea { flex: 1; min-width: 0; border: none; background: none; resize: none; padding: 13px 16px; field-sizing: content; max-height: 160px; }
+.ask button { border: 0; background: var(--ink); color: #fff; padding: 0 26px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.ask button:disabled { opacity: .55; cursor: default; }
+.suggestions { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 30px; }
 .suggestions .link { text-align: left; }
 </style>
