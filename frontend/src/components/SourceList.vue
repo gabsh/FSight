@@ -81,7 +81,7 @@ defineExpose({ show })
 h4 { font: 500 12px var(--mono); }
 .section { font-size: 12px; margin-bottom: 8px; }
 .body { font: 400 14px/1.55 var(--serif); overflow-wrap: anywhere; margin-bottom: 4px; }
-.body.folded { max-height: 190px; overflow: hidden; mask-image: linear-gradient(#000 70%, transparent); }
+.body.folded { max-height: 440px; overflow: hidden; mask-image: linear-gradient(#000 70%, transparent); }
 .body p { margin-bottom: 6px; }
 .table-wrap { overflow-x: auto; margin-bottom: 8px; }
 table { width: 100%; border-collapse: collapse; font: 400 11px/1.4 var(--mono); overflow-wrap: normal; }
