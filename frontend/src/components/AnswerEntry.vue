@@ -24,7 +24,7 @@
       <template v-if="timeline.length > 1">
         <h3 class="kicker">Where the answer comes from</h3>
         <div class="timeline" role="img" :aria-label="`Cited filings: ${citedYears.join(', ')}`">
-          <i v-for="y in timeline" :key="y" :class="{ cited: citedYears.includes(y) }" :title="citedYears.includes(y) ? `${y}, cited` : `${y}`" />
+          <i v-for="y in timeline" :key="y" tabindex="0" :class="{ cited: citedYears.includes(y) }" :data-year="citedYears.includes(y) ? `${y} · cited` : y" />
         </div>
         <div class="axis"><span>{{ timeline[0] }}</span><span>{{ timeline[timeline.length - 1] }}</span></div>
       </template>
@@ -89,9 +89,16 @@ h2 { font: 500 30px/1.22 var(--serif); margin-bottom: 6px; overflow-wrap: break-
 .answer :deep(p), .answer :deep(ul), .answer :deep(ol), .answer :deep(table) { margin-bottom: 14px; }
 .answer :deep(ul), .answer :deep(ol) { padding-left: 22px; }
 .answer :deep(sup a) { font: 500 11px var(--mono); color: var(--accent); text-decoration: none; padding: 0 2px; }
-.timeline { display: flex; gap: 4px; align-items: flex-end; height: 44px; margin-top: 8px; }
-.timeline i { flex: 1; height: 14px; background: var(--rule); }
-.timeline i.cited { height: 44px; background: var(--accent); }
+.timeline { display: flex; gap: 4px; height: 44px; margin-top: 8px; }
+/* Each year is hoverable over the full height; the bar is drawn at the bottom. */
+.timeline i { flex: 1; position: relative; outline-offset: 0; }
+.timeline i::before { content: ''; position: absolute; inset: auto 0 0; height: 14px; background: var(--rule); }
+.timeline i.cited::before { height: 44px; background: var(--accent); }
+.timeline i:hover::before, .timeline i:focus::before { filter: brightness(1.35); }
+.timeline i::after { content: attr(data-year); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; font: 500 12px var(--mono); font-style: normal; background: var(--ink); color: var(--paper); padding: 3px 8px; border-radius: 3px; opacity: 0; pointer-events: none; z-index: 2; }
+.timeline i:first-child::after { left: 0; transform: none; }
+.timeline i:last-child::after { left: auto; right: 0; transform: none; }
+.timeline i:hover::after, .timeline i:focus::after { opacity: 1; }
 .axis { display: flex; justify-content: space-between; font: 400 11px var(--mono); color: var(--soft); margin-top: 6px; }
 @media (max-width: 640px) {
   h2 { font-size: 23px; }

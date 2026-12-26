@@ -33,7 +33,7 @@ function submit() {
 <style scoped>
 .ask { display: flex; border: 1.5px solid var(--ink); background: var(--field); border-radius: 4px; }
 textarea { flex: 1; min-width: 0; border: none; background: none; resize: none; padding: 13px 16px; font-size: 16px; field-sizing: content; max-height: 160px; }
-.ask button { border: 0; background: var(--ink); color: #fff; padding: 0 26px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.ask button { border: 0; background: var(--ink); color: var(--paper); padding: 0 26px; font-weight: 600; font-size: 14px; cursor: pointer; }
 .ask button:disabled { opacity: .55; cursor: default; }
 .suggestions { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 30px; }
 .suggestions .link { text-align: left; }

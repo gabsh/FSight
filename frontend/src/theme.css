@@ -1,5 +1,24 @@
 /* Research desk: deep green bar, three columns, figures in a fixed-width face. */
 :root {
+  color-scheme: dark;
+  --paper: #0d1412;
+  --ink: #e4eee9;
+  --soft: #93a9a0;
+  --rule: #22332d;
+  --line: #32473f;
+  --field: #121c19;
+  --deep: #0a1c16;
+  --chosen: #1f4d3a;
+  --accent: #52c28d;
+  --tint: #172b22;
+  --mark: #245a3f;
+  --error: #f28c76;
+  --sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --serif: 'Newsreader', Georgia, serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
   --paper: #f4f6f5;
   --ink: #14201c;
   --soft: #5d716a;
@@ -7,11 +26,11 @@
   --line: #c7d1cc;
   --field: #ffffff;
   --deep: #0f2a22;
+  --chosen: #0f2a22;
   --accent: #13805a;
   --tint: #e3f3ea;
-  --sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --serif: 'Newsreader', Georgia, serif;
+  --mark: #bfe6d0;
+  --error: #a3341f;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
@@ -22,7 +41,7 @@ button, textarea { font: inherit; color: inherit; }
 .rail > .kicker:first-child, aside > .kicker:first-child { margin-top: 0; }
 .muted { color: var(--soft); }
 .small { font-size: 13px; }
-.error { color: #a3341f; margin: 12px 0; }
+.error { color: var(--error); margin: 12px 0; }
 .link { background: none; border: none; padding: 0; cursor: pointer; font-size: 13px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
 .link:hover { color: var(--ink); }
 details.about { margin-top: 22px; font-size: 13px; color: var(--soft); }

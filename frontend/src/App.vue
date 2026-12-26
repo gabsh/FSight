@@ -8,6 +8,7 @@
       <span><b>{{ stats.years }}</b></span>
     </span>
     <a class="aside-link" href="https://mlens.fr">mlens →</a>
+    <button class="mode" @click="toggleTheme">{{ theme === 'dark' ? 'Light mode' : 'Dark mode' }}</button>
   </header>
 
   <main>
@@ -29,6 +30,8 @@
         </ul>
         <p class="muted small">Kept in this browser. <button class="link" :disabled="loading" @click="history = []">clear</button></p>
       </div>
+
+      <OtherProject />
     </nav>
 
     <section class="desk">
@@ -53,6 +56,8 @@ import { ref, computed, watch, onMounted } from 'vue'
 import SearchForm from './components/SearchForm.vue'
 import AnswerEntry from './components/AnswerEntry.vue'
 import SourceList from './components/SourceList.vue'
+import OtherProject from './components/OtherProject.vue'
+import { theme, toggleTheme } from './theme.js'
 import { search, getDates } from './api.js'
 import { COMPANIES, ALL_COMPANIES, NAMES, HISTORY_KEY, HISTORY_LIMIT } from './constants.js'
 
@@ -131,12 +136,13 @@ async function handleSearch({ question, ticker }) {
 .stats b { color: #eaf2ee; font-weight: 500; }
 .aside-link { font-size: 13px; color: #9fbdb0; margin-left: auto; }
 .stats + .aside-link { margin-left: 0; }
+.mode { background: none; border: 1px solid #2f5646; border-radius: 4px; color: #9fbdb0; font-size: 12px; padding: 3px 10px; cursor: pointer; }
 main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 420px; min-height: calc(100vh - 60px); }
 .rail { border-right: 1px solid var(--rule); padding: 28px 20px; min-width: 0; }
 .co { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; border: none; border-radius: 4px; padding: 9px 12px; font-weight: 500; text-align: left; cursor: pointer; }
 .co span { font: 400 12px var(--mono); color: var(--soft); margin-left: 10px; }
 .co:hover { background: var(--tint); }
-.co.on { background: var(--deep); color: #fff; }
+.co.on { background: var(--chosen); color: #fff; }
 .co.on span { color: #9fbdb0; }
 .companies { margin-bottom: 8px; }
 .notes ul { list-style: none; margin-bottom: 10px; }
@@ -170,6 +176,7 @@ main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 420px; min-hei
   .desk { padding: 16px 16px 28px; order: 1; }
   main > :deep(aside) { order: 2; border-left: none; padding: 22px 16px; }
   .notes { order: 3; padding: 20px 16px 32px; border-top: 1px solid var(--rule); }
+  .rail > :deep(.other) { order: 4; margin: 0 16px 28px; }
 }
 </style>
 
