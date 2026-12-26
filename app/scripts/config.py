@@ -10,6 +10,11 @@ COLLECTION_NAME = "financial_docs"
 EMBEDDING_MODEL = "text-embedding-3-small"
 EMBEDDING_DIM   = 1536
 
+# Second index, filled by ingestor.py while the API still reads the first one.
+COLLECTION_NAME_V2     = "financial_docs_v2"
+VOYAGE_EMBEDDING_MODEL = "voyage-4-large"
+EMBEDDING_DIM_V2       = 1024
+
 COMPANIES = {
     "AAPL":  "0000320193",
     "MSFT":  "0000789019",
@@ -36,9 +41,9 @@ def embed(text: str) -> list[float]:
     return _clientOpenAI.embeddings.create(model=EMBEDDING_MODEL, input=text).data[0].embedding
 
 
-def embed_batch(texts: list[str]) -> list[list[float]]:
-    response = _clientOpenAI.embeddings.create(model=EMBEDDING_MODEL, input=texts)
-    return [item.embedding for item in response.data]
+def embed_documents(texts: list[str]) -> list[list[float]]:
+    client = voyageai.Client(api_key=os.getenv("VOYAGE_API_KEY"), max_retries=8)
+    return client.embed(texts, model=VOYAGE_EMBEDDING_MODEL, input_type="document").embeddings
 
 
 LLM_MODEL = "gpt-6-luna"

@@ -4,4 +4,5 @@ COPY requirements.ingestor.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 COPY scripts/config.py .
 COPY scripts/ingestor.py .
+COPY scripts/chunker.py .
 CMD ["sleep", "infinity"]

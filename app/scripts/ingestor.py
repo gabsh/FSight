@@ -1,14 +1,10 @@
 import os
-import re
 import uuid
 import datetime
 import requests
-from bs4 import BeautifulSoup
 from qdrant_client.models import Distance, VectorParams, PointStruct, Filter, FieldCondition, MatchValue
-from config import QDRANT_HOST, QDRANT_PORT, COLLECTION_NAME, EMBEDDING_DIM, HEADERS, COMPANIES, embed_batch, qdrant
-
-CHUNK_SIZE    = 800
-CHUNK_OVERLAP = 160
+from chunker import parse_and_chunk, context_header
+from config import COLLECTION_NAME_V2, EMBEDDING_DIM_V2, HEADERS, COMPANIES, embed_documents, qdrant
 
 
 # ─── Étape 1 : Téléchargement des docs ────────────────────────────────────────
@@ -70,50 +66,23 @@ def fetch_10k_filings(cik: str) -> list[tuple[str, str, bytes]]:
 
     return results
 
-# ─── Étape 2 : Chunking ───────────────────────────────────────────────────────
-
-def parse_and_chunk(html_content: bytes) -> list[dict]:
-    soup = BeautifulSoup(html_content, "lxml")
-    for tag in soup(["script", "style", "img"]):
-        tag.decompose()
-
-    paragraphs = [p.strip() for p in re.split(r'\n+', soup.get_text(separator="\n", strip=True)) if p.strip()]
-    text = " ".join(paragraphs)
-
-    chunks = []
-    start = 0
-    while start < len(text):
-        end = start + CHUNK_SIZE
-        if end >= len(text):
-            chunks.append({"text": text[start:].strip()})
-            break
-        cut = text.rfind(" ", start, end)
-        if cut == -1:
-            cut = end
-        chunks.append({"text": text[start:cut].strip()})
-        overlap_start = max(start, cut - CHUNK_OVERLAP)
-        next_space = text.find(" ", overlap_start)
-        start = next_space + 1 if next_space != -1 else cut
-
-    return [c for c in chunks if len(c["text"]) > 80]
-
 # ─── Étape 3+4 : Embedding + Indexation dans Qdrant ──────────────────────────
 
 def ensure_collection():
     existing = [c.name for c in qdrant.get_collections().collections]
-    if COLLECTION_NAME not in existing:
+    if COLLECTION_NAME_V2 not in existing:
         qdrant.create_collection(
-            collection_name=COLLECTION_NAME,
-            vectors_config=VectorParams(size=EMBEDDING_DIM, distance=Distance.COSINE)
+            collection_name=COLLECTION_NAME_V2,
+            vectors_config=VectorParams(size=EMBEDDING_DIM_V2, distance=Distance.COSINE)
         )
-        print(f"  Collection '{COLLECTION_NAME}' créée")
+        print(f"  Collection '{COLLECTION_NAME_V2}' créée")
     else:
-        print(f"  Collection '{COLLECTION_NAME}' déjà existante")
+        print(f"  Collection '{COLLECTION_NAME_V2}' déjà existante")
 
 
 def delete_existing(accession_number: str):
     qdrant.delete(
-        collection_name=COLLECTION_NAME,
+        collection_name=COLLECTION_NAME_V2,
         points_selector=Filter(
             must=[FieldCondition(
                 key="accession_number",
@@ -123,29 +92,45 @@ def delete_existing(accession_number: str):
     )
 
 
-EMBED_BATCH_SIZE = 2048
+# voyage-4-large accepts 1,000 texts and 120K tokens per request. 200K characters
+# of English stay well below the token limit.
+EMBED_BATCH_SIZE  = 128
+EMBED_BATCH_CHARS = 200_000
+
+
+def batches(texts: list[str]):
+    batch, size = [], 0
+    for text in texts:
+        if batch and (len(batch) == EMBED_BATCH_SIZE or size + len(text) > EMBED_BATCH_CHARS):
+            yield batch
+            batch, size = [], 0
+        batch.append(text)
+        size += len(text)
+    if batch:
+        yield batch
 
 
 def index_chunks(chunks: list[dict], accession_number: str, date: str, ticker: str):
-    points = []
-    for i in range(0, len(chunks), EMBED_BATCH_SIZE):
-        batch   = chunks[i:i + EMBED_BATCH_SIZE]
-        vectors = embed_batch([c["text"] for c in batch])
-        for j, (chunk, vector) in enumerate(zip(batch, vectors)):
-            points.append(PointStruct(
-                id=str(uuid.uuid4()),
-                vector=vector,
-                payload={
-                    "ticker":           ticker,
-                    "accession_number": accession_number,
-                    "date":             date,
-                    "doc_type":         "10-K",
-                    "chunk_index":      i + j,
-                    "text":             chunk["text"],
-                }
-            ))
-
-    qdrant.upsert(collection_name=COLLECTION_NAME, points=points)
+    texts = [f"{context_header(ticker, date, c['section'])}\n{c['text']}" for c in chunks]
+    vectors = [v for batch in batches(texts) for v in embed_documents(batch)]
+    points = [
+        PointStruct(
+            id=str(uuid.uuid4()),
+            vector=vector,
+            payload={
+                "ticker":           ticker,
+                "accession_number": accession_number,
+                "date":             date,
+                "doc_type":         "10-K",
+                "chunk_index":      i,
+                "section":          chunk["section"],
+                "text":             chunk["text"],
+            }
+        )
+        for i, (chunk, vector) in enumerate(zip(chunks, vectors))
+    ]
+    for i in range(0, len(points), 256):
+        qdrant.upsert(collection_name=COLLECTION_NAME_V2, points=points[i:i + 256])
 
     print(f"  ✓ {len(points)} chunks indexés dans Qdrant")
 
