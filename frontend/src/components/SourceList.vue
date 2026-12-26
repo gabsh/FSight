@@ -95,6 +95,6 @@ h4 { font: 500 12px var(--mono); }
 table { width: 100%; border-collapse: collapse; font: 400 11px/1.4 var(--mono); overflow-wrap: normal; }
 td { padding: 3px 0 3px 6px; border-bottom: 1px dotted var(--line); text-align: right; vertical-align: top; }
 td:first-child { text-align: left; padding-left: 0; }
-tr.hit td { background: var(--tint); }
-mark { background: var(--mark); color: inherit; }
+tr.hit td { background: var(--hit); }
+mark { background: var(--mark); color: var(--mark-ink); }
 </style>

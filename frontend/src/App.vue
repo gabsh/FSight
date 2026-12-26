@@ -7,7 +7,6 @@
       <span v-if="passages"><b>{{ passages.toLocaleString('en-US') }}</b> passages</span>
       <span><b>{{ stats.years }}</b></span>
     </span>
-    <a class="aside-link" href="https://mlens.fr">mlens →</a>
     <button class="mode" @click="toggleTheme">{{ theme === 'dark' ? 'Light mode' : 'Dark mode' }}</button>
   </header>
 
@@ -131,19 +130,16 @@ async function handleSearch({ question, ticker }) {
 <style scoped>
 .masthead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 32px; background: var(--deep); color: #eaf2ee; padding: 15px 32px; }
 .brand { font-size: 22px; font-weight: 600; }
-.tagline { color: #9fbdb0; font-size: 13px; }
-.stats { display: flex; gap: 24px; margin-left: auto; font: 500 13px var(--mono); color: #9fbdb0; }
+.tagline { color: var(--head-soft); font-size: 13px; }
+.stats { display: flex; gap: 24px; margin-left: auto; font: 500 13px var(--mono); color: var(--head-soft); }
 .stats b { color: #eaf2ee; font-weight: 500; }
-.aside-link { font-size: 13px; color: #9fbdb0; margin-left: auto; }
-.stats + .aside-link { margin-left: 0; }
-.mode { background: none; border: 1px solid #2f5646; border-radius: 4px; color: #9fbdb0; font-size: 12px; padding: 3px 10px; cursor: pointer; }
 main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 420px; min-height: calc(100vh - 60px); }
 .rail { border-right: 1px solid var(--rule); padding: 28px 20px; min-width: 0; }
 .co { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; border: none; border-radius: 4px; padding: 9px 12px; font-weight: 500; text-align: left; cursor: pointer; }
 .co span { font: 400 12px var(--mono); color: var(--soft); margin-left: 10px; }
 .co:hover { background: var(--tint); }
 .co.on { background: var(--chosen); color: #fff; }
-.co.on span { color: #9fbdb0; }
+.co.on span { color: #cfe3da; }
 .companies { margin-bottom: 8px; }
 .notes ul { list-style: none; margin-bottom: 10px; }
 .notes li button { display: block; width: 100%; background: none; border: none; padding: 4px 0; text-align: left; font-size: 13px; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--soft); }
@@ -162,7 +158,6 @@ main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 420px; min-hei
   main { grid-template-columns: 200px minmax(0, 1fr); }
   main > :deep(aside) { grid-column: 2; border-top: 1px solid var(--rule); }
   .stats { display: none; }
-  .stats + .aside-link { margin-left: auto; }
 }
 @media (max-width: 720px) {
   main { display: flex; flex-direction: column; }

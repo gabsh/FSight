@@ -1,17 +1,20 @@
 /* Research desk: deep green bar, three columns, figures in a fixed-width face. */
 :root {
   color-scheme: dark;
-  --paper: #0d1412;
-  --ink: #e4eee9;
-  --soft: #93a9a0;
-  --rule: #22332d;
-  --line: #32473f;
-  --field: #121c19;
-  --deep: #0a1c16;
-  --chosen: #1f4d3a;
-  --accent: #52c28d;
-  --tint: #172b22;
-  --mark: #245a3f;
+  --paper: #17181a;
+  --ink: #e9eaec;
+  --soft: #a0a4aa;
+  --rule: #2e3034;
+  --line: #3e4146;
+  --field: #202225;
+  --deep: #0e0f10;
+  --head-soft: #a0a4aa;
+  --chosen: #2c6a4e;
+  --accent: #55c593;
+  --tint: #292c30;
+  --hit: #3a3423;
+  --mark: #f2c94c;
+  --mark-ink: #17181a;
   --error: #f28c76;
   --sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
@@ -30,6 +33,9 @@
   --accent: #13805a;
   --tint: #e3f3ea;
   --mark: #bfe6d0;
+  --mark-ink: inherit;
+  --hit: #e3f3ea;
+  --head-soft: #9fbdb0;
   --error: #a3341f;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,3 +53,5 @@ button, textarea { font: inherit; color: inherit; }
 details.about { margin-top: 22px; font-size: 13px; color: var(--soft); }
 details.about summary { cursor: pointer; }
 details.about p { margin-top: 10px; max-width: 70ch; }
+.mode { background: none; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px; color: inherit; font: 500 12px/1.4 system-ui, sans-serif; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+.mode:hover { border-color: currentColor; }
