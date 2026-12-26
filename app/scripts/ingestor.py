@@ -4,7 +4,7 @@ import datetime
 import requests
 from qdrant_client.models import Distance, VectorParams, PointStruct, Filter, FieldCondition, MatchValue
 from chunker import parse_and_chunk, context_header
-from config import COLLECTION_NAME_V2, EMBEDDING_DIM_V2, HEADERS, COMPANIES, embed_documents, qdrant
+from config import COLLECTION_NAME, EMBEDDING_DIM, HEADERS, COMPANIES, embed_documents, qdrant
 
 
 # ─── Étape 1 : Téléchargement des docs ────────────────────────────────────────
@@ -70,19 +70,19 @@ def fetch_10k_filings(cik: str) -> list[tuple[str, str, bytes]]:
 
 def ensure_collection():
     existing = [c.name for c in qdrant.get_collections().collections]
-    if COLLECTION_NAME_V2 not in existing:
+    if COLLECTION_NAME not in existing:
         qdrant.create_collection(
-            collection_name=COLLECTION_NAME_V2,
-            vectors_config=VectorParams(size=EMBEDDING_DIM_V2, distance=Distance.COSINE)
+            collection_name=COLLECTION_NAME,
+            vectors_config=VectorParams(size=EMBEDDING_DIM, distance=Distance.COSINE)
         )
-        print(f"  Collection '{COLLECTION_NAME_V2}' créée")
+        print(f"  Collection '{COLLECTION_NAME}' créée")
     else:
-        print(f"  Collection '{COLLECTION_NAME_V2}' déjà existante")
+        print(f"  Collection '{COLLECTION_NAME}' déjà existante")
 
 
 def delete_existing(accession_number: str):
     qdrant.delete(
-        collection_name=COLLECTION_NAME_V2,
+        collection_name=COLLECTION_NAME,
         points_selector=Filter(
             must=[FieldCondition(
                 key="accession_number",
@@ -130,7 +130,7 @@ def index_chunks(chunks: list[dict], accession_number: str, date: str, ticker: s
         for i, (chunk, vector) in enumerate(zip(chunks, vectors))
     ]
     for i in range(0, len(points), 256):
-        qdrant.upsert(collection_name=COLLECTION_NAME_V2, points=points[i:i + 256])
+        qdrant.upsert(collection_name=COLLECTION_NAME, points=points[i:i + 256])
 
     print(f"  ✓ {len(points)} chunks indexés dans Qdrant")
 

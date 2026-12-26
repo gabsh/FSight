@@ -1,6 +1,6 @@
 beautifulsoup4
 lxml
-qdrant-client
+qdrant-client==1.18.*
 openai
 voyageai
 requests

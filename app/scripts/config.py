@@ -6,14 +6,9 @@ import voyageai
 QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", 6333))
 
-COLLECTION_NAME = "financial_docs"
-EMBEDDING_MODEL = "text-embedding-3-small"
-EMBEDDING_DIM   = 1536
-
-# Second index, filled by ingestor.py while the API still reads the first one.
-COLLECTION_NAME_V2     = "financial_docs_v2"
-VOYAGE_EMBEDDING_MODEL = "voyage-4-large"
-EMBEDDING_DIM_V2       = 1024
+COLLECTION_NAME = "financial_docs_v2"
+EMBEDDING_MODEL = "voyage-4-large"
+EMBEDDING_DIM   = 1024
 
 COMPANIES = {
     "AAPL":  "0000320193",
@@ -38,12 +33,12 @@ def _get_voyage():
 
 
 def embed(text: str) -> list[float]:
-    return _clientOpenAI.embeddings.create(model=EMBEDDING_MODEL, input=text).data[0].embedding
+    return _get_voyage().embed([text], model=EMBEDDING_MODEL, input_type="query").embeddings[0]
 
 
 def embed_documents(texts: list[str]) -> list[list[float]]:
     client = voyageai.Client(api_key=os.getenv("VOYAGE_API_KEY"), max_retries=8)
-    return client.embed(texts, model=VOYAGE_EMBEDDING_MODEL, input_type="document").embeddings
+    return client.embed(texts, model=EMBEDDING_MODEL, input_type="document").embeddings
 
 
 LLM_MODEL = "gpt-6-luna"
@@ -60,10 +55,14 @@ SYSTEM_PROMPT = (
 )
 
 
+def _source(ticker: str, date: str, section: str) -> str:
+    return f"{ticker}, filed {date}, {section}" if section else f"{ticker}, filed {date}"
+
+
 def generate(question: str, chunks: list[dict]) -> str:
     # The numbers match the order of "sources" in the API response.
     context = "\n\n".join(
-        f"[{i}] ({c['ticker']}, filed {c['date']})\n{c['text']}"
+        f"[{i}] ({_source(c['ticker'], c['date'], c.get('section', ''))})\n{c['text']}"
         for i, c in enumerate(chunks, start=1)
     )
     response = _clientOpenAI.chat.completions.create(
@@ -80,6 +79,10 @@ VOYAGE_RERANK_MODEL = "rerank-3"
 
 
 def rerank(question: str, candidates: list, top_n: int) -> list:
-    docs = [c.payload["text"] for c in candidates]
+    # The reranker needs the company and the year, absent from most chunks.
+    docs = [
+        f"{_source(p['ticker'], p['date'], p.get('section', ''))}\n{p['text']}"
+        for p in (c.payload for c in candidates)
+    ]
     result = _get_voyage().rerank(question, docs, model=VOYAGE_RERANK_MODEL, top_k=top_n)
     return [candidates[r.index] for r in result.results]

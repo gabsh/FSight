@@ -100,6 +100,7 @@ def search(request: Request, req: SearchRequest):
             "ticker": r.payload["ticker"],
             "date":   r.payload["date"],
             "text":   r.payload["text"],
+            "section": r.payload.get("section", ""),
         }
         for r in results
     ]
