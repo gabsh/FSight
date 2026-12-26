@@ -11,10 +11,11 @@ export function citedSources(answer, count) {
 
 // Turns "[2]" into a link to the second excerpt. Numbers that match no excerpt stay as text.
 function linkCitations(text, count, prefix) {
-  return text.replace(CITATION, (match, list) => {
+  // The space before a citation is dropped so that its number never starts a line alone.
+  return text.replace(new RegExp(`[ \\t]*${CITATION.source}`, 'g'), (match, list) => {
     const numbers = list.split(',').map(Number)
     if (!numbers.every(n => n >= 1 && n <= count)) return match
-    return numbers.map(n => `<sup><a href="#${prefix}-${n}" data-source="${n}">${n}</a></sup>`).join(' ')
+    return numbers.map(n => `<sup><a href="#${prefix}-${n}" data-source="${n}">${n}</a></sup>`).join('\u2060')
   })
 }
 

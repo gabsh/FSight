@@ -7,7 +7,7 @@ export const HISTORY_LIMIT = 20
 // The first question of each pair brings up the key figures.
 export const TICKER_EXAMPLES = {
   ALL: [
-    'How much did Amazon, Microsoft and Alphabet make from cloud services (AWS, Microsoft Cloud, Google Cloud) in their latest year?',
+    'What were AWS, Microsoft Cloud and Google Cloud revenues in their latest year?',
     'How do these companies describe artificial intelligence as a risk?',
   ],
   AAPL: [
