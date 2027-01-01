@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
         - name: qdrant
-          # À fixer sur la version qui tourne en prod avant toute mise à jour.
-          image: qdrant/qdrant:latest
+          # Version fixée : la changer volontairement, une version mineure à la fois.
+          image: qdrant/qdrant:v1.18.2
           ports:
             - containerPort: 6333
           volumeMounts:
