@@ -16,6 +16,7 @@ spec:
     spec:
       containers:
         - name: qdrant
+          # À fixer sur la version qui tourne en prod avant toute mise à jour.
           image: qdrant/qdrant:latest
           ports:
             - containerPort: 6333

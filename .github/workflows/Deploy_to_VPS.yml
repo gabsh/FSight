@@ -5,7 +5,11 @@ on:
     branches: [main]
 
 jobs:
+  check:
+    uses: ./.github/workflows/k8s-check.yml
+
   build-and-push:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,7 +30,9 @@ jobs:
           context: ./app
           file: ./app/Dockerfile.api
           push: true
-          tags: gabinn/fsight-api:latest
+          tags: |
+            gabinn/fsight-api:latest
+            gabinn/fsight-api:${{ github.sha }}
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
@@ -36,7 +42,9 @@ jobs:
           context: ./frontend
           file: ./frontend/Dockerfile.prod
           push: true
-          tags: gabinn/fsight-frontend:latest
+          tags: |
+            gabinn/fsight-frontend:latest
+            gabinn/fsight-frontend:${{ github.sha }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 
@@ -46,7 +54,9 @@ jobs:
           context: ./app
           file: ./app/Dockerfile.ingestor
           push: true
-          tags: gabinn/fsight-ingestor:latest
+          tags: |
+            gabinn/fsight-ingestor:latest
+            gabinn/fsight-ingestor:${{ github.sha }}
           cache-from: type=gha,scope=ingestor
           cache-to: type=gha,mode=max,scope=ingestor
 
@@ -56,7 +66,10 @@ jobs:
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1
+        env:
+          TAG: ${{ github.sha }}
         with:
+          envs: TAG
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_KEY }}
@@ -65,9 +78,11 @@ jobs:
             set -e
             cd ~/FSight
             git pull origin main
-            sudo kubectl apply -f k8s/
-            sudo kubectl rollout restart deployment/api -n fsight
-            sudo kubectl rollout restart deployment/frontend -n fsight
-            sudo kubectl rollout status deployment/api -n fsight --timeout=120s
-            sudo kubectl rollout status deployment/frontend -n fsight --timeout=120s
+            manifests=$(mktemp)
+            sudo kubectl kustomize k8s/overlays/prod > "$manifests"
+            # Deploy the images built from this commit, not "latest".
+            sed -E "s#(image: gabinn/[a-z-]+):latest#\1:$TAG#" "$manifests" | sudo kubectl apply -f -
+            rm "$manifests"
+            sudo kubectl rollout status deployment/api -n fsight --timeout=300s
+            sudo kubectl rollout status deployment/frontend -n fsight --timeout=300s
             sudo k3s crictl rmi --prune

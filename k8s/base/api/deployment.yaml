@@ -36,7 +36,7 @@ spec:
                   key: VOYAGE_API_KEY
           readinessProbe:
             httpGet:
-              path: /dates
+              path: /health
               port: 8000
             initialDelaySeconds: 5
             periodSeconds: 10

@@ -1,0 +1,27 @@
+name: Check Kubernetes manifests
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate
+        run: |
+          set -euo pipefail
+          validate() {
+            docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 -strict -ignore-missing-schemas -summary -
+          }
+          for overlay in k8s/overlays/*; do
+            echo "== $overlay"
+            kubectl kustomize "$overlay" | validate
+          done
+          echo "== jobs"
+          cat jobs/*.yaml | validate

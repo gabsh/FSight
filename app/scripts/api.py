@@ -83,6 +83,12 @@ def _fetch_dates():
     return dict(result)
 
 
+@app.get("/health")
+def health():
+    """Probe for Kubernetes: answers without calling Qdrant or a model."""
+    return {"status": "ok"}
+
+
 @app.get("/dates")
 def get_dates(response: Response):
     response.headers["X-Passages"] = str(qdrant.count(collection_name=COLLECTION_NAME).count)
